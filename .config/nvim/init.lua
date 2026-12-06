@@ -35,6 +35,7 @@ vim.filetype.add({ extension = { qmd = "markdown" } })
 -- 通过 vim.pack 管理插件。需要新插件时，在列表里填入它的 Git 仓库地址。
 vim.pack.add({
   "https://github.com/MeanderingProgrammer/render-markdown.nvim",
+  "https://github.com/kylechui/nvim-surround",
   "https://github.com/nvim-treesitter/nvim-treesitter",
 })
 
