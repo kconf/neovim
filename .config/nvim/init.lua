@@ -21,6 +21,7 @@ vim.keymap.set("i", "jj", "<Esc>", { silent = true })
 -- 普通模式下的 SPC 快捷键。打开文件和切换缓冲区时可用 Tab 补全。
 vim.keymap.set("n", "<leader><Space>", ":", { desc = "打开命令行" })
 vim.keymap.set("n", "<leader>bb", ":buffer<Space>", { desc = "切换缓冲区" })
+vim.keymap.set("n", "<leader>bd", "<Cmd>bdelete<CR>", { desc = "关闭当前缓冲区" })
 vim.keymap.set("n", "<leader>ff", ":edit<Space>", { desc = "打开文件" })
 vim.keymap.set("n", "<leader>fs", "<Cmd>write<CR>", { desc = "保存文件" })
 vim.keymap.set("n", "<leader>fr", "<Cmd>browse oldfiles<CR>", { desc = "最近文件" })
@@ -35,8 +36,19 @@ vim.filetype.add({ extension = { qmd = "markdown" } })
 -- 通过 vim.pack 管理插件。需要新插件时，在列表里填入它的 Git 仓库地址。
 vim.pack.add({
   "https://github.com/MeanderingProgrammer/render-markdown.nvim",
+  "https://github.com/folke/which-key.nvim",
   "https://github.com/kylechui/nvim-surround",
   "https://github.com/nvim-treesitter/nvim-treesitter",
+})
+
+-- 按下 SPC 后显示快捷键，分组使用下方的名称。
+require("which-key").setup({
+  spec = {
+    { "<leader>b", group = "缓冲区" },
+    { "<leader>f", group = "文件" },
+    { "<leader>w", group = "窗口" },
+    { "<leader>q", group = "退出" },
+  },
 })
 
 -- 有解析器和高亮规则时启用 Tree-sitter，否则使用普通语法高亮。
