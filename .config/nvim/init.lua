@@ -29,6 +29,7 @@ vim.keymap.set("n", "<leader>wv", "<C-w>v", { desc = "左右分屏" })
 vim.keymap.set("n", "<leader>ws", "<C-w>s", { desc = "上下分屏" })
 vim.keymap.set("n", "<leader>wd", "<Cmd>close<CR>", { desc = "关闭窗口" })
 vim.keymap.set("n", "<leader>qq", "<Cmd>confirm qall<CR>", { desc = "退出 Neovim" })
+vim.keymap.set("n", "<leader>zz", "<Cmd>suspend<CR>", { desc = "挂起 Neovim" })
 
 -- 将 Quarto 的 .qmd 文件识别为 Markdown，以便使用同一套渲染。
 vim.filetype.add({ extension = { qmd = "markdown" } })
