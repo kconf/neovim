@@ -18,13 +18,13 @@ vim.cmd.colorscheme("catppuccin")
 -- 插入模式下连按 jj 返回普通模式。
 vim.keymap.set("i", "jj", "<Esc>", { silent = true })
 
--- 普通模式下的 SPC 快捷键。打开文件和切换缓冲区时可用 Tab 补全。
-vim.keymap.set("n", "<leader><Space>", ":", { desc = "打开命令行" })
-vim.keymap.set("n", "<leader>bb", ":buffer<Space>", { desc = "切换缓冲区" })
+-- 普通模式下的 SPC 快捷键。用 fzf 筛选命令、缓冲区和文件。
+vim.keymap.set("n", "<leader><Space>", "<Cmd>FzfLua commands<CR>", { desc = "搜索命令" })
+vim.keymap.set("n", "<leader>bb", "<Cmd>FzfLua buffers<CR>", { desc = "切换缓冲区" })
 vim.keymap.set("n", "<leader>bd", "<Cmd>bdelete<CR>", { desc = "关闭当前缓冲区" })
-vim.keymap.set("n", "<leader>ff", ":edit<Space>", { desc = "打开文件" })
+vim.keymap.set("n", "<leader>ff", "<Cmd>FzfLua files<CR>", { desc = "查找文件" })
 vim.keymap.set("n", "<leader>fs", "<Cmd>write<CR>", { desc = "保存文件" })
-vim.keymap.set("n", "<leader>fr", "<Cmd>browse oldfiles<CR>", { desc = "最近文件" })
+vim.keymap.set("n", "<leader>fr", "<Cmd>FzfLua oldfiles<CR>", { desc = "最近文件" })
 vim.keymap.set("n", "<leader>wv", "<C-w>v", { desc = "左右分屏" })
 vim.keymap.set("n", "<leader>ws", "<C-w>s", { desc = "上下分屏" })
 vim.keymap.set("n", "<leader>wd", "<Cmd>close<CR>", { desc = "关闭窗口" })
@@ -38,6 +38,7 @@ vim.filetype.add({ extension = { qmd = "markdown" } })
 vim.pack.add({
   "https://github.com/MeanderingProgrammer/render-markdown.nvim",
   "https://github.com/folke/which-key.nvim",
+  "https://github.com/ibhagwan/fzf-lua",
   "https://github.com/kylechui/nvim-surround",
   "https://github.com/nvim-treesitter/nvim-treesitter",
 })
