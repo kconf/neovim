@@ -40,6 +40,7 @@ vim.pack.add({
   "https://github.com/folke/which-key.nvim",
   "https://github.com/ibhagwan/fzf-lua",
   "https://github.com/kylechui/nvim-surround",
+  "https://github.com/neovim/nvim-lspconfig",
   "https://github.com/nvim-treesitter/nvim-treesitter",
 })
 
@@ -72,3 +73,39 @@ vim.api.nvim_create_autocmd("FileType", {
     end
   end,
 })
+
+-- 语言服务器连接后，启用 Neovim 内置的 LSP 自动补全。
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("LocalLsp", { clear = true }),
+  callback = function(event)
+    local client = vim.lsp.get_client_by_id(event.data.client_id)
+    if client and client:supports_method("textDocument/completion", event.buf) then
+      vim.lsp.completion.enable(true, client.id, event.buf)
+      vim.bo[event.buf].complete = "o"
+      vim.bo[event.buf].completeopt = "menu,menuone,noselect"
+      vim.bo[event.buf].autocomplete = true
+    end
+  end,
+})
+
+-- 启动时按顺序选择 PATH 中第一个可用的服务器。ts_ls 的 cmd 是函数，直接检查命令名。
+for _, candidates in ipairs({
+  { "clangd" },
+  { "ts_ls", "vtsls" },
+  { "lua_ls" },
+  { "basedpyright", "pyright", "ty", "pylsp", "jedi_language_server" },
+  { "rust_analyzer" },
+  { "zls" },
+}) do
+  for _, name in ipairs(candidates) do
+    local config = vim.lsp.config[name]
+    if config then
+      local command = name == "ts_ls" and "typescript-language-server"
+        or (type(config.cmd) == "table" and config.cmd[1])
+      if command and vim.fn.executable(command) == 1 then
+        vim.lsp.enable(name)
+        break
+      end
+    end
+  end
+end
