@@ -2,15 +2,15 @@
 vim.g.mapleader = " "
 
 -- 编辑选项，包括行号、搜索、分屏、跨会话撤销和系统剪贴板。
-vim.opt.number = true
-vim.opt.relativenumber = true
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
-vim.opt.splitbelow = true
-vim.opt.splitright = true
-vim.opt.undofile = true
-vim.opt.clipboard = "unnamedplus"
-vim.opt.spelllang = { "en", "cjk" }
+vim.o.number = true
+vim.o.relativenumber = true
+vim.o.ignorecase = true
+vim.o.smartcase = true
+vim.o.splitbelow = true
+vim.o.splitright = true
+vim.o.undofile = true
+vim.o.clipboard = "unnamedplus"
+vim.o.spelllang = { "en", "cjk" }
 
 -- 使用 Neovim 随附的 Catppuccin 主题。
 vim.cmd.colorscheme("catppuccin")
@@ -31,6 +31,46 @@ vim.keymap.set("n", "<leader>wd", "<Cmd>close<CR>", { desc = "关闭窗口" })
 vim.keymap.set("n", "<leader>qq", "<Cmd>confirm qall<CR>", { desc = "退出 Neovim" })
 vim.keymap.set("n", "<leader>zz", "<Cmd>suspend<CR>", { desc = "挂起 Neovim" })
 
+-- 底部终端复用同一个 shell，隐藏时保留进程和输出。
+local terminal_buffer
+local function toggle_terminal()
+  local window = terminal_buffer and vim.fn.bufwinid(terminal_buffer) or -1
+  if window == vim.api.nvim_get_current_win() then
+    if vim.fn.winnr("$") == 1 then
+      vim.cmd.enew()
+    else
+      vim.api.nvim_win_hide(window)
+    end
+    return
+  end
+
+  local running = terminal_buffer and vim.api.nvim_buf_is_loaded(terminal_buffer)
+    and vim.fn.jobwait({ vim.bo[terminal_buffer].channel }, 0)[1] == -1
+
+  if running then
+    if window == -1 then
+      vim.api.nvim_open_win(terminal_buffer, true, { win = -1, split = "below", height = 12 })
+    else
+      vim.api.nvim_set_current_win(window)
+    end
+  else
+    if vim.api.nvim_win_is_valid(window) then
+      vim.api.nvim_set_current_win(window)
+      vim.cmd.enew()
+    else
+      vim.cmd("botright 12new")
+    end
+    vim.cmd.terminal()
+    terminal_buffer = vim.api.nvim_get_current_buf()
+    vim.bo[terminal_buffer].buflisted = false
+  end
+
+  vim.cmd.startinsert()
+end
+
+vim.keymap.set({ "n", "t" }, { "<C-`>", "<F12>" }, toggle_terminal, { desc = "切换终端" })
+vim.keymap.set("n", "<leader>tt", toggle_terminal, { desc = "切换终端" })
+
 -- 将 Quarto 的 .qmd 文件识别为 Markdown，以便使用同一套渲染。
 vim.filetype.add({ extension = { qmd = "markdown" } })
 
@@ -49,6 +89,7 @@ require("which-key").setup({
   spec = {
     { "<leader>b", group = "缓冲区" },
     { "<leader>f", group = "文件" },
+    { "<leader>t", group = "终端" },
     { "<leader>w", group = "窗口" },
     { "<leader>q", group = "退出" },
   },
@@ -61,12 +102,7 @@ vim.api.nvim_create_autocmd("FileType", {
   desc = "为已有解析器和高亮查询的文件启用 Tree-sitter",
   callback = function(event)
     local lang = vim.treesitter.language.get_lang(event.match)
-    if not lang then
-      return
-    end
-
-    local ok, highlights = pcall(vim.treesitter.query.get, lang, "highlights")
-    if ok and highlights then
+    if lang and vim.npcall(vim.treesitter.query.get, lang, "highlights") then
       vim.treesitter.start(event.buf, lang)
     else
       vim.treesitter.stop(event.buf)
